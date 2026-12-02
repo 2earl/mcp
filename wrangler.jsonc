@@ -22,6 +22,12 @@
   // Services behind the gateway (src/upstreams.ts) add their bindings here.
   "services": [
     { "binding": "AUTH_SERVER", "service": "login" },
+    {
+      "binding": "AUTHZ",
+      "service": "login",
+      "entrypoint": "Authorization",
+      "props": { "service": "mcp" },
+    },
     // Services behind the gateway (src/upstreams.ts), each at its GatewayMcp entrypoint.
     { "binding": "PROMPTSHARE", "service": "promptshare", "entrypoint": "GatewayMcp" },
   ],
