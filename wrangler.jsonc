@@ -30,6 +30,7 @@
     },
     // Services behind the gateway (src/upstreams.ts), each at its GatewayMcp entrypoint.
     { "binding": "PROMPTSHARE", "service": "promptshare", "entrypoint": "GatewayMcp" },
+    { "binding": "BOOKS", "service": "books", "entrypoint": "GatewayMcp" },
   ],
 
   // Per user: 120 MCP requests a minute.
