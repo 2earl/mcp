@@ -23,12 +23,30 @@ const UPSTREAM_TIMEOUT_MS = 25_000;
 export interface GrantProps {
   uid: string;
   authTime: number;
+  aal2At?: number | null;
+  kind?: 'service_account';
+  org?: string;
+  act?: { sub: string; client_id: string };
 }
 
 export interface Identity {
   uid: string;
   clientId: string;
   scope: string[];
+  aal2At?: number | null;
+  kind?: 'service_account';
+  org?: string;
+  act?: { sub: string; client_id: string };
+}
+
+interface AuthzBinding {
+  checkIam(query: {
+    subject: { type: 'user' | 'service_account'; id: string };
+    action: string;
+    orgId?: string | null;
+    resource?: { type: string; id: string };
+    context?: { aal2At?: number | null };
+  }): Promise<{ decision: 'allow' | 'deny' | 'neutral'; boundaryBlocked: boolean }>;
 }
 
 export interface GatewayDeps {
@@ -79,10 +97,12 @@ function fetcherFor(env: Env, upstream: Upstream): UpstreamFetcher | null {
 async function connect(env: Env, upstream: Upstream, identity: Identity): Promise<Client> {
   const binding = fetcherFor(env, upstream);
   if (!binding) throw new Error(`no binding for ${upstream.id}`);
-  const headers = {
+  const headers: Record<string, string> = {
     'X-2earl-User': identity.uid,
     'X-2earl-Client': identity.clientId,
     'X-2earl-Scopes': scopesFor(upstream, identity.scope).join(' '),
+    ...(identity.org ? { 'X-2earl-Org': identity.org } : {}),
+    ...(identity.act?.sub ? { 'X-2earl-Actor': identity.act.sub } : {}),
   };
   const transport = new StreamableHTTPClientTransport(
     new URL(`https://${upstream.id}.internal/mcp`),
@@ -104,9 +124,25 @@ async function connect(env: Env, upstream: Upstream, identity: Identity): Promis
 }
 
 function identityOf(authInfo: AuthInfo | undefined): Identity {
-  const extra = authInfo?.extra as { uid?: unknown } | undefined;
+  const extra = authInfo?.extra as
+    | {
+        uid?: unknown;
+        aal2At?: number | null;
+        kind?: 'service_account';
+        org?: string;
+        act?: { sub: string; client_id: string };
+      }
+    | undefined;
   if (!authInfo || typeof extra?.uid !== 'string') throw new Error('unauthenticated');
-  return { uid: extra.uid, clientId: authInfo.clientId, scope: authInfo.scopes };
+  return {
+    uid: extra.uid,
+    clientId: authInfo.clientId,
+    scope: authInfo.scopes,
+    ...(extra.aal2At !== undefined ? { aal2At: extra.aal2At } : {}),
+    ...(extra.kind ? { kind: extra.kind } : {}),
+    ...(extra.org ? { org: extra.org } : {}),
+    ...(extra.act ? { act: extra.act } : {}),
+  };
 }
 
 function textResult(text: string, isError = false) {
@@ -345,7 +381,27 @@ async function scopeCheck(
   const definition = tools.find((t) => t.name === target.tool);
   if (!definition) return null;
   const needed = requiredScope(target.upstream, definition);
-  return has(auth.scope, needed, deps.upstreams) ? null : insufficientScope(auth, [needed]);
+  if (!has(auth.scope, needed, deps.upstreams)) return insufficientScope(auth, [needed]);
+  const authz = (env as unknown as { AUTHZ?: AuthzBinding }).AUTHZ;
+  if (authz && typeof authz.checkIam === 'function') {
+    const iam = await authz.checkIam({
+      subject: {
+        type: identity.kind === 'service_account' ? 'service_account' : 'user',
+        id: identity.uid,
+      },
+      action: needed,
+      orgId: identity.org ?? null,
+      resource: { type: 'tool', id: `${target.upstream.id}/${target.tool}` },
+      context: { aal2At: identity.aal2At ?? null },
+    });
+    if (iam.decision === 'deny' || iam.boundaryBlocked) {
+      return Response.json(
+        { error: 'access_denied', error_description: 'Denied by IAM policy' },
+        { status: 403 },
+      );
+    }
+  }
+  return null;
 }
 
 export function createGateway(deps: GatewayDeps) {
@@ -364,6 +420,10 @@ export function createGateway(deps: GatewayDeps) {
         uid: ctx.props.uid,
         clientId: ctx.auth.clientId ?? 'unknown',
         scope: ctx.auth.scope,
+        ...(ctx.props.aal2At !== undefined ? { aal2At: ctx.props.aal2At } : {}),
+        ...(ctx.props.kind ? { kind: ctx.props.kind } : {}),
+        ...(ctx.props.org ? { org: ctx.props.org } : {}),
+        ...(ctx.props.act ? { act: ctx.props.act } : {}),
       };
       const limited = await env.USER_RATE_LIMITER.limit({ key: identity.uid });
       if (!limited.success) {
@@ -386,7 +446,13 @@ export function createGateway(deps: GatewayDeps) {
           clientId: identity.clientId,
           scopes: identity.scope,
           ...(ctx.auth.expiresAt ? { expiresAt: ctx.auth.expiresAt } : {}),
-          extra: { uid: identity.uid },
+          extra: {
+            uid: identity.uid,
+            ...(identity.aal2At !== undefined ? { aal2At: identity.aal2At } : {}),
+            ...(identity.kind ? { kind: identity.kind } : {}),
+            ...(identity.org ? { org: identity.org } : {}),
+            ...(identity.act ? { act: identity.act } : {}),
+          },
         },
       });
     },

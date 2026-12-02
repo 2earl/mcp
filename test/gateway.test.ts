@@ -488,3 +488,31 @@ describe('AccountEvents (called by login)', () => {
     await exports.AccountEvents.deleteUser('user-1');
   });
 });
+
+describe('IAM policy enforcement via AUTHZ binding', () => {
+  it('returns 403 access_denied when AUTHZ.checkIam denies the tool call', async () => {
+    const token = issueToken(['mcp:notes.read']);
+    const deniedEnv = envWith({
+      NOTES: upstream.binding,
+      AUTHZ: {
+        checkIam: () => Promise.resolve({ decision: 'deny', boundaryBlocked: false }),
+      },
+    });
+    const response = await call(
+      worker,
+      deniedEnv,
+      jsonRpc(token, {
+        jsonrpc: '2.0',
+        id: 1,
+        method: 'tools/call',
+        params: { name: 'notes__list_notes', arguments: {} },
+      }),
+    );
+    expect(response.status).toBe(403);
+    expect(await response.json()).toEqual({
+      error: 'access_denied',
+      error_description: 'Denied by IAM policy',
+    });
+    expect(upstream.recorder.calls).toHaveLength(0);
+  });
+});

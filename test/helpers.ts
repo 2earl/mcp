@@ -140,7 +140,11 @@ export function fakeUpstream(): {
 /** The test env with bindings added for one test, without touching the shared env. */
 export function envWith(values: Record<string, unknown>): Env {
   const out = Object.create(env) as object;
-  for (const [key, value] of Object.entries(values)) {
+  const merged = {
+    AUTHZ: { checkIam: () => Promise.resolve({ decision: 'neutral', boundaryBlocked: false }) },
+    ...values,
+  };
+  for (const [key, value] of Object.entries(merged)) {
     Object.defineProperty(out, key, { value, enumerable: true });
   }
   return out as Env;
