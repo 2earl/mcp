@@ -452,7 +452,7 @@ describe('a service’s own address (/notes)', () => {
 });
 
 describe('the production service list', () => {
-  it('has Prompt share at its GatewayMcp binding, with the scopes login declares', () => {
+  it('has Prompt share and Books at their GatewayMcp bindings, with the scopes login declares', () => {
     expect(UPSTREAMS).toEqual([
       {
         id: 'promptshare',
@@ -463,6 +463,16 @@ describe('the production service list', () => {
           read: 'mcp:promptshare.read',
           write: 'mcp:promptshare.write',
           state: 'mcp:promptshare.state',
+        },
+      },
+      {
+        id: 'books',
+        name: 'Books',
+        binding: 'BOOKS',
+        trust: 'first-party',
+        scopes: {
+          read: 'mcp:books.read',
+          write: 'mcp:books.write',
         },
       },
     ]);

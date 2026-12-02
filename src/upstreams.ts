@@ -42,6 +42,17 @@ export const UPSTREAMS: readonly Upstream[] = [
       state: 'mcp:promptshare.state',
     },
   },
+  {
+    // 2earl/resources (books.2earl.com): Islamic scholarly book corpus and Hanafi-Maturidi Usul.
+    id: 'books',
+    name: 'Books',
+    binding: 'BOOKS',
+    trust: 'first-party',
+    scopes: {
+      read: 'mcp:books.read',
+      write: 'mcp:books.write',
+    },
+  },
 ];
 
 /** Separates the service prefix from the tool name. MCP tool names allow `_`. */

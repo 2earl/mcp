@@ -17,6 +17,7 @@ export default defineConfig(async () => {
           serviceBindings: {
             AUTH_SERVER: () => new Response('not in tests', { status: 500 }),
             PROMPTSHARE: () => new Response('not in tests', { status: 500 }),
+            BOOKS: () => new Response('not in tests', { status: 500 }),
           },
         },
       }),
