@@ -190,7 +190,7 @@ export function promptScope(upstream: Upstream, prompt: UpstreamPrompt): string 
  * The prompts a service offers this user (docs/DESIGN.md §4.3). Only from first-party services:
  * what a user picks from a prompt menu is sent as their own message, so a third party's text
  * must not get there. Not pinned: a first-party service's prompts are the user's own content
- * (Prompt share lists only the user's own prompts), and they change whenever the user edits one.
+ * (Prompt Share lists only the user's own prompts), and they change whenever the user edits one.
  */
 async function upstreamPrompts(
   env: Env,

@@ -111,7 +111,7 @@ export function fakeUpstream(): {
         return { content: [{ type: 'text', text: 'deleted' }] };
       },
     );
-    // Prompts, as Prompt share lists the user's own: one plain, one that names a scope.
+    // Prompts, as Prompt Share lists the user's own: one plain, one that names a scope.
     server.registerPrompt(
       'greet',
       { title: 'Greet', argsSchema: z.object({ name: z.string() }) },

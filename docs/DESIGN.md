@@ -151,7 +151,7 @@ from login's registry is part of the login change in §8.
 
 Why not one permission for everything behind the gateway: one approval would then cover every
 service, present and future. With per-service scopes the consent page says *what* the assistant
-gets ("Read your prompts in Prompt share"), and a user can grant one service without another.
+gets ("Read your prompts in Prompt Share"), and a user can grant one service without another.
 
 ## 5. Services behind the gateway
 
@@ -165,10 +165,10 @@ Each service is declared in code:
 - its scopes.
 
 Adding a service is a pull request here, plus a binding in `wrangler.jsonc`, plus its scopes in
-login's registry. The list has Prompt share (2earl/promptshare).
+login's registry. The list has Prompt Share (2earl/promptshare).
 
 `tools/list` asks every service in parallel and shows each one's tools prefixed and titled with
-the service's name ("Prompt share: Search prompts"). A service that fails or times out (25 s) is
+the service's name ("Prompt Share: Search prompts"). A service that fails or times out (25 s) is
 left out of that response; the others and `whoami` still answer.
 
 ### 5.2 Tool pinning
@@ -207,7 +207,7 @@ party's text sent as the user's message is outside every protection a tool resul
   own address. A prompt needs the service's `read` scope, or a scope it names in
   `_meta["2earl/scope"]`; prompts the token's scopes don't cover aren't listed.
 - `prompts/get`: checked against the same list, then passed through. Results are not stored.
-- **Not pinned.** A first-party service's prompts are the user's own content (Prompt share lists
+- **Not pinned.** A first-party service's prompts are the user's own content (Prompt Share lists
   only the user's own prompts) and change whenever the user edits one; pinning would flag every
   edit. The trust rests on the service's code review, as for its tools' results.
 - **Audit:** `prompt.got`, `prompt.denied`, `prompt.failed` with the service only. A prompt's name
