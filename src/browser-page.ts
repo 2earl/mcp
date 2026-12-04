@@ -82,7 +82,7 @@ const WORDS = {
     nothingTitle: 'Nothing at this address',
     nothing: 'There’s nothing at this address',
     nothingLede:
-      'The gateway’s address for assistants is <code>https://mcp.2earl.com/mcp</code>. For Prompt share alone, use <code>https://mcp.2earl.com/promptshare</code>.',
+      'The gateway’s address for assistants is <code>https://mcp.2earl.com/mcp</code>. For Prompt Share alone, use <code>https://mcp.2earl.com/promptshare</code>.',
     goHome: 'Go to 2earl.com',
   },
   tr: {
@@ -109,7 +109,7 @@ const WORDS = {
     nothingTitle: 'Bu adreste bir şey yok',
     nothing: 'Bu adreste bir şey yok',
     nothingLede:
-      'Ağ geçidinin asistanlar için adresi <code>https://mcp.2earl.com/mcp</code>. Yalnızca Prompt share için <code>https://mcp.2earl.com/promptshare</code> adresini kullanın.',
+      'Ağ geçidinin asistanlar için adresi <code>https://mcp.2earl.com/mcp</code>. Yalnızca Prompt Share için <code>https://mcp.2earl.com/promptshare</code> adresini kullanın.',
     goHome: '2earl.com’a gidin',
   },
 } satisfies Record<Locale, unknown>;

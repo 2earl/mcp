@@ -84,7 +84,7 @@ Rules:
 - No sessions, no server-to-client requests (sampling, elicitation): the gateway is stateless and
   doesn't relay them.
 - Errors are tool results with `isError: true` and a sentence the user can act on. A thrown
-  exception reaches the user as "Prompt share couldn't complete this request".
+  exception reaches the user as "Prompt Share couldn't complete this request".
 - Answer within 25 seconds and keep results small; the assistant pays for every token.
 
 ## 3.1 Prompts (optional)
@@ -113,7 +113,7 @@ The service holds its own data, so it answers login itself, like the gateway doe
 
 | Where | What |
 |---|---|
-| login `src/services.ts`, entry `mcp` | Each scope with its consent wording, e.g. `'mcp:promptshare.read': 'Read your prompts and public prompts in Prompt share'` |
+| login `src/services.ts`, entry `mcp` | Each scope with its consent wording, e.g. `'mcp:promptshare.read': 'Read your prompts and public prompts in Prompt Share'` |
 | gateway `src/upstreams.ts` | `scopes: { read: 'mcp:promptshare.read', write: 'mcp:promptshare.write', state: 'mcp:promptshare.state' }` |
 
 The `mcp:` prefix means "through the gateway" (the token's audience is the gateway). The service's

@@ -33,7 +33,7 @@ export const UPSTREAMS: readonly Upstream[] = [
   {
     // 2earl/promptshare: prompts and shared sessions.
     id: 'promptshare',
-    name: 'Prompt share',
+    name: 'Prompt Share',
     binding: 'PROMPTSHARE',
     trust: 'first-party',
     scopes: {

@@ -452,11 +452,11 @@ describe('a service’s own address (/notes)', () => {
 });
 
 describe('the production service list', () => {
-  it('has Prompt share at its GatewayMcp binding, with the scopes login declares', () => {
+  it('has Prompt Share at its GatewayMcp binding, with the scopes login declares', () => {
     expect(UPSTREAMS).toEqual([
       {
         id: 'promptshare',
-        name: 'Prompt share',
+        name: 'Prompt Share',
         binding: 'PROMPTSHARE',
         trust: 'first-party',
         scopes: {
