@@ -473,7 +473,7 @@ describe('a service’s own address (/notes)', () => {
 });
 
 describe('the production service list', () => {
-  it('has Prompt Share at its GatewayMcp binding, with the scopes login declares', () => {
+  it('has each service at its GatewayMcp binding, with the scopes login declares', () => {
     expect(UPSTREAMS).toEqual([
       {
         id: 'promptshare',
@@ -485,6 +485,13 @@ describe('the production service list', () => {
           write: 'mcp:promptshare.write',
           state: 'mcp:promptshare.state',
         },
+      },
+      {
+        id: 'books',
+        name: '2earl Books',
+        binding: 'BOOKS',
+        trust: 'first-party',
+        scopes: { read: 'mcp:books.read', write: 'mcp:books.write' },
       },
     ]);
     // Every service's binding exists in wrangler.jsonc.

@@ -121,6 +121,7 @@ const site = (locale: Locale, path = '') =>
 /** Where a person learns more about a service: its own site's connect page, if it has one. */
 const SERVICE_LINKS: Record<string, string> = {
   promptshare: 'https://promptshare.cc/connect',
+  books: 'https://books.2earl.com',
 };
 
 const STYLE = `

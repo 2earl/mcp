@@ -42,6 +42,18 @@ export const UPSTREAMS: readonly Upstream[] = [
       state: 'mcp:promptshare.state',
     },
   },
+  {
+    // 2earl/resources: a private library of classical Islamic books (its docs/DESIGN.md). The
+    // service itself admits only its listed readers; the scopes alone give nothing.
+    id: 'books',
+    name: '2earl Books',
+    binding: 'BOOKS',
+    trust: 'first-party',
+    scopes: {
+      read: 'mcp:books.read',
+      write: 'mcp:books.write',
+    },
+  },
 ];
 
 /** Separates the service prefix from the tool name. MCP tool names allow `_`. */
