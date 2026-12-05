@@ -166,7 +166,8 @@ Each service is declared in code:
 - its scopes.
 
 Adding a service is a pull request here, plus a binding in `wrangler.jsonc`, plus its scopes in
-login's registry. The list has Prompt Share (2earl/promptshare).
+login's registry. The list has Prompt Share (2earl/promptshare) and 2earl Books (2earl/resources,
+a private library: the service admits only its listed readers).
 
 `tools/list` asks every service in parallel and shows each one's tools prefixed and titled with
 the service's name ("Prompt Share: Search prompts"). A service that fails or times out (25 s) is
