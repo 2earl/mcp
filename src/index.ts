@@ -33,6 +33,8 @@ const SECURITY_HEADERS: Record<string, string> = {
   'X-Content-Type-Options': 'nosniff',
   'Referrer-Policy': 'no-referrer',
   'Cache-Control': 'no-store',
+  // Only 2earl.com is for search engines (docs/DESIGN.md §3.2): no answer here is indexed.
+  'X-Robots-Tag': 'noindex, nofollow',
 };
 
 function withHeaders(response: Response, headers: Record<string, string>): Response {
@@ -143,10 +145,11 @@ export function createWorker(deps: {
       return new Response(null, { status: 204, headers: CORS_HEADERS });
     }
     if (url.pathname === '/healthz') return withHeaders(new Response('ok'), SECURITY_HEADERS);
-    // Only 2earl.com is for search engines (docs/DESIGN.md §3.2).
+    // Crawling stays allowed so crawlers read the noindex above: a robots.txt block hides it, and
+    // a blocked address that 2earl.com links to can still be indexed without content.
     if (url.pathname === '/robots.txt') {
       return withHeaders(
-        new Response('User-agent: *\nDisallow: /\n', {
+        new Response('User-agent: *\nAllow: /\n', {
           headers: { 'Content-Type': 'text/plain; charset=utf-8' },
         }),
         SECURITY_HEADERS,
@@ -191,7 +194,6 @@ export function createWorker(deps: {
       );
       page.headers.set('Content-Language', pageLocale(request));
       page.headers.set('Content-Type', 'text/html; charset=utf-8');
-      page.headers.set('X-Robots-Tag', 'noindex, nofollow');
       page.headers.set('Content-Security-Policy', PAGE_CSP);
       page.headers.delete('Content-Length');
       return withHeaders(page, { ...SECURITY_HEADERS, ...CORS_HEADERS });

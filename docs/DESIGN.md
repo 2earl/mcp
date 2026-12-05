@@ -113,8 +113,9 @@ nothing from elsewhere (its own CSP). An unknown path gets a page that names the
 The pages are in English and Turkish: `?lang=` chooses, otherwise the browser's `Accept-Language`;
 the footer switches, and links to 2earl.com and login.2earl.com keep the language. The words are
 in `WORDS` in `src/browser-page.ts` (two small pages, so no catalog); adding a language is one more
-entry there. They carry `X-Robots-Tag: noindex, nofollow`, and `/robots.txt` disallows everything:
-only 2earl.com is for search engines. MCP answers and tool descriptions stay English.
+entry there. Every answer carries `X-Robots-Tag: noindex, nofollow`, and `/robots.txt` allows
+crawling so crawlers can see it (a robots.txt block hides the header, and a blocked address that
+2earl.com links to can still be indexed without content): only 2earl.com is for search engines. MCP answers and tool descriptions stay English.
 
 ## 4. Permissions
 

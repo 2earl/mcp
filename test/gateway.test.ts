@@ -300,7 +300,10 @@ describe('opening an address in a browser', () => {
     expect(chosen).toContain('Yapay zekâ asistanınız için Notes');
     expect(await (await visit('/nope?lang=tr')).text()).toContain('Bu adreste bir şey yok');
     const robots = await call(worker, testEnv, new Request(`${ORIGIN}/robots.txt`));
-    expect(await robots.text()).toBe('User-agent: *\nDisallow: /\n');
+    expect(await robots.text()).toBe('User-agent: *\nAllow: /\n');
+    expect(robots.headers.get('X-Robots-Tag')).toBe('noindex, nofollow');
+    const missing = await call(worker, testEnv, new Request(`${ORIGIN}/nope`));
+    expect(missing.headers.get('X-Robots-Tag')).toBe('noindex, nofollow');
   });
 
   it('answers the directories’ domain challenges only when their tokens are set', async () => {
