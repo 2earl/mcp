@@ -63,12 +63,12 @@ const WORDS = {
     forAssistant: (name: string) => `${name} for your AI assistant`,
     gateway: 'The 2earl MCP gateway',
     lede: (what: string) =>
-      `This address is for AI assistants, not for browsers. Add it to Claude, ChatGPT, Cursor or another MCP client, and it can use ${what} for you, with the permissions you allow.`,
+      `This address is for AI assistants, not for browsers. Add it to Claude, ChatGPT, Codex, Gemini CLI, Antigravity or another MCP client, and it can use ${what} for you, with the permissions you allow.`,
     services: '2earl services',
     addThis: 'Add this address to your assistant',
     how: 'How to add it',
     step1:
-      'In Claude: <strong>Settings → Connectors → Add custom connector</strong>, and paste the address. Other assistants call it an MCP server or a connector.',
+      'Claude: <strong>Settings → Connectors → Add custom connector</strong>. ChatGPT: turn on developer mode and create an app with the address. Codex: <code>codex mcp add &lt;name&gt; --url</code>, then <code>codex mcp login &lt;name&gt;</code>. Gemini CLI: <code>gemini mcp add --transport http &lt;name&gt;</code>. Antigravity: <code>serverUrl</code> in <code>mcp_config.json</code>. Other assistants call it an MCP server or a connector.',
     step2: 'Sign in with your 2earl account and tick what the assistant may do.',
     step3: (account: string) =>
       `Ask for what you need. You can see and disconnect connected assistants in <a href="${account}">your 2earl account</a>.`,
@@ -90,12 +90,12 @@ const WORDS = {
     forAssistant: (name: string) => `Yapay zekâ asistanınız için ${name}`,
     gateway: '2earl MCP ağ geçidi',
     lede: (what: string) =>
-      `Bu adres tarayıcılar için değil, yapay zekâ asistanları içindir. Claude, ChatGPT, Cursor ya da başka bir MCP istemcisine ekleyin; asistan, izin verdiğiniz yetkilerle ${what} sizin için kullanabilir.`,
+      `Bu adres tarayıcılar için değil, yapay zekâ asistanları içindir. Claude, ChatGPT, Codex, Gemini CLI, Antigravity ya da başka bir MCP istemcisine ekleyin; asistan, izin verdiğiniz yetkilerle ${what} sizin için kullanabilir.`,
     services: '2earl hizmetlerini',
     addThis: 'Bu adresi asistanınıza ekleyin',
     how: 'Nasıl eklenir',
     step1:
-      'Claude’da: <strong>Settings → Connectors → Add custom connector</strong> yolunu izleyip adresi yapıştırın. Diğer asistanlar buna MCP sunucusu ya da bağlayıcı der.',
+      'Claude: <strong>Settings → Connectors → Add custom connector</strong>. ChatGPT: geliştirici modunu açıp adresle bir uygulama oluşturun. Codex: <code>codex mcp add &lt;ad&gt; --url</code>, ardından <code>codex mcp login &lt;ad&gt;</code>. Gemini CLI: <code>gemini mcp add --transport http &lt;ad&gt;</code>. Antigravity: <code>mcp_config.json</code> içinde <code>serverUrl</code>. Diğer asistanlar buna MCP sunucusu ya da bağlayıcı der.',
     step2: '2earl hesabınızla giriş yapın ve asistanın neler yapabileceğini işaretleyin.',
     step3: (account: string) =>
       `İhtiyacınız olanı isteyin. Bağlı asistanları <a href="${account}">2earl hesabınızda</a> görebilir ve bağlantılarını kesebilirsiniz.`,

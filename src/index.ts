@@ -41,6 +41,18 @@ function withHeaders(response: Response, headers: Record<string, string>): Respo
   return out;
 }
 
+/** Domain checks of directory portals: path → the secret holding the token, and its type. */
+const DOMAIN_CHALLENGES: Record<string, { secret: string; type: string }> = {
+  '/.well-known/openai-apps-challenge': {
+    secret: 'OPENAI_APPS_CHALLENGE',
+    type: 'text/plain; charset=utf-8',
+  },
+  '/.well-known/google-connected-apps': {
+    secret: 'GOOGLE_CONNECTED_APPS_CHALLENGE',
+    type: 'application/json',
+  },
+};
+
 /** What validates a token: login's binding in production, a stand-in in tests. */
 export type ValidatorFor = (env: Env) => OAuthResourceTokenValidator<GrantProps>;
 
@@ -142,6 +154,19 @@ export function createWorker(deps: {
     }
     if (url.pathname === '/') {
       return withHeaders(Response.redirect('https://2earl.com', 302), SECURITY_HEADERS);
+    }
+    // Directory portals prove we control this host (2earl/promptshare docs/DIRECTORIES.md):
+    // OpenAI's (ChatGPT, Codex) and Google's Connected Console (Gemini) each show a token, set
+    // here as a secret. Not set: nothing at that address.
+    const challenge = DOMAIN_CHALLENGES[url.pathname];
+    if (challenge) {
+      const token = (env as unknown as Record<string, string | undefined>)[challenge.secret];
+      return withHeaders(
+        token
+          ? new Response(token.trim(), { headers: { 'Content-Type': challenge.type } })
+          : new Response('Not found', { status: 404 }),
+        SECURITY_HEADERS,
+      );
     }
     const endpoint = endpointFor(url.pathname);
     if (!endpoint) {
