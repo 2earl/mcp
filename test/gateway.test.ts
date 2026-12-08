@@ -308,8 +308,13 @@ describe('opening an address in a browser', () => {
 
   it('answers the directories’ domain challenges only when their tokens are set', async () => {
     const path = `${ORIGIN}/.well-known/openai-apps-challenge`;
-    expect((await call(worker, testEnv, new Request(path))).status).toBe(404);
-    const withToken = { ...testEnv, OPENAI_APPS_CHALLENGE: 'abc123\n' } as Env;
+    const configured = await call(worker, testEnv, new Request(path));
+    expect(configured.status).toBe(200);
+    expect(configured.headers.get('Content-Type')).toContain('text/plain');
+    expect(await configured.text()).toBe('5QAJ-A9jJa_YmpAzwiZAWrG_Aa4ZtABpHsTJDGKOJ44');
+    const withoutToken = { ...testEnv, OPENAI_APPS_CHALLENGE: undefined } as unknown as Env;
+    expect((await call(worker, withoutToken, new Request(path))).status).toBe(404);
+    const withToken = { ...testEnv, OPENAI_APPS_CHALLENGE: 'abc123\n' } as unknown as Env;
     const answer = await call(worker, withToken, new Request(path));
     expect(answer.status).toBe(200);
     expect(answer.headers.get('Content-Type')).toContain('text/plain');
@@ -317,7 +322,7 @@ describe('opening an address in a browser', () => {
     const google = `${ORIGIN}/.well-known/google-connected-apps`;
     expect((await call(worker, testEnv, new Request(google))).status).toBe(404);
     const json = '{"token":"g-1"}';
-    const withGoogle = { ...testEnv, GOOGLE_CONNECTED_APPS_CHALLENGE: json } as Env;
+    const withGoogle = { ...testEnv, GOOGLE_CONNECTED_APPS_CHALLENGE: json } as unknown as Env;
     const googleAnswer = await call(worker, withGoogle, new Request(google));
     expect(googleAnswer.status).toBe(200);
     expect(googleAnswer.headers.get('Content-Type')).toBe('application/json');

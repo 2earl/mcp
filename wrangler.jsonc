@@ -16,6 +16,8 @@
     // The gateway's canonical resource (RFC 8707). Must equal login's MCP_RESOURCE.
     "RESOURCE": "https://mcp.2earl.com/mcp",
     "AUTHORIZATION_SERVER": "https://login.2earl.com",
+    // Public domain-ownership token for OpenAI Apps directory (ChatGPT / Codex).
+    "OPENAI_APPS_CHALLENGE": "5QAJ-A9jJa_YmpAzwiZAWrG_Aa4ZtABpHsTJDGKOJ44",
   },
 
   // login's WorkerEntrypoint: validateToken (docs/GATEWAY_INTEGRATION.md in 2earl/login).
