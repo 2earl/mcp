@@ -55,6 +55,17 @@ const DOMAIN_CHALLENGES: Record<string, { secret: string; type: string }> = {
   },
 };
 
+/**
+ * Glama's check that we run a connector (glama.ai/mcp/connectors): path → the JSON it expects.
+ * Public by design, so not a secret. Each file verifies only the address it sits under.
+ */
+const GLAMA_CLAIMS: Record<string, { $schema: string; claim: string }> = {
+  '/promptshare/.well-known/glama.json': {
+    $schema: 'https://glama.ai/mcp/schemas/connector.json',
+    claim: 'glama_claim_Y2DkoPmNc7m-aQf7SUM4pc1uDxS3DQ53',
+  },
+};
+
 /** What validates a token: login's binding in production, a stand-in in tests. */
 export type ValidatorFor = (env: Env) => OAuthResourceTokenValidator<GrantProps>;
 
@@ -171,6 +182,9 @@ export function createWorker(deps: {
         SECURITY_HEADERS,
       );
     }
+    // Before the endpoints: Glama reads this without a token and follows no redirect.
+    const glamaClaim = GLAMA_CLAIMS[url.pathname];
+    if (glamaClaim) return withHeaders(Response.json(glamaClaim), SECURITY_HEADERS);
     const endpoint = endpointFor(url.pathname);
     if (!endpoint) {
       const notFound = isBrowserVisit(request)
