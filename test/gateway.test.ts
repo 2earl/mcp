@@ -328,6 +328,29 @@ describe('opening an address in a browser', () => {
     expect(googleAnswer.headers.get('Content-Type')).toBe('application/json');
     expect(await googleAnswer.text()).toBe(json);
   });
+
+  it('serves Glama’s claim for Prompt Share without a token, and for no other address', async () => {
+    const path = '/promptshare/.well-known/glama.json';
+    // As a client and as a browser: the same JSON, never the sign-in page.
+    for (const accept of ['*/*', 'text/html']) {
+      const answer = await call(
+        worker,
+        testEnv,
+        new Request(`${ORIGIN}${path}`, { headers: { Accept: accept } }),
+      );
+      expect(answer.status).toBe(200);
+      expect(answer.headers.get('Content-Type')).toContain('application/json');
+      expect(answer.headers.get('WWW-Authenticate')).toBeNull();
+      expect(await answer.json()).toEqual({
+        $schema: 'https://glama.ai/mcp/schemas/connector.json',
+        claim: 'glama_claim_Y2DkoPmNc7m-aQf7SUM4pc1uDxS3DQ53',
+      });
+    }
+    for (const other of ['/.well-known/glama.json', '/notes/.well-known/glama.json']) {
+      const missing = await call(worker, testEnv, new Request(`${ORIGIN}${other}`));
+      expect(missing.status).toBe(404);
+    }
+  });
 });
 
 describe('prompts', () => {
